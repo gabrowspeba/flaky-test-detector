@@ -1,0 +1,38 @@
+[
+  {
+    "run": "1",
+    "commit": "a1",
+    "environment": "linux",
+    "report": "run-1.xml"
+  },
+  {
+    "run": "2",
+    "commit": "a1",
+    "environment": "linux",
+    "report": "run-2.xml"
+  },
+  {
+    "run": "3",
+    "commit": "b2",
+    "environment": "linux",
+    "report": "run-3.xml"
+  },
+  {
+    "run": "4",
+    "commit": "b2",
+    "environment": "linux",
+    "report": "run-4.xml"
+  },
+  {
+    "run": "5",
+    "commit": "b2",
+    "environment": "windows",
+    "report": "run-5.xml"
+  },
+  {
+    "run": "6",
+    "commit": "b2",
+    "environment": "windows",
+    "report": "run-6.xml"
+  }
+]

@@ -1,0 +1,1 @@
+<testsuite name="shop"><testcase classname="checkout.spec.ts" name="checkout"><failure message="Timeout"/></testcase></testsuite>

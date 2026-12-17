@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+import { parseArgs } from "node:util";
+import { analyze } from "./analyze.js";
+const usage =
+  "Usage: flaky-test-detector <runs.json> [--json] [--fail-on-flaky]";
+try {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      json: { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+      "fail-on-flaky": { type: "boolean" },
+    },
+  });
+  if (values.help) {
+    console.log(usage);
+  } else {
+    const [file] = positionals;
+    if (!file || positionals.length !== 1) throw Error(usage);
+    const result = analyze(file);
+    if (values.json) console.log(JSON.stringify(result, null, 2));
+    else {
+      console.log(
+        result.reports +
+          " reports | " +
+          result.groups.length +
+          " groups | " +
+          result.candidates +
+          " flaky candidates",
+      );
+      for (const g of result.groups.filter((g) => g.candidate)) {
+        console.log(
+          [...g.suite, g.className, g.name].filter(Boolean).join(" > ") +
+            " [" +
+            g.commit +
+            " / " +
+            g.environment +
+            "]",
+        );
+        console.log(
+          "  " +
+            g.passes +
+            " pass, " +
+            g.failures +
+            " fail, " +
+            g.skipped +
+            " skipped",
+        );
+        for (const e of g.evidence)
+          console.log(
+            "  " + e.run + " #" + e.attempt + " " + e.outcome + " " + e.report,
+          );
+      }
+    }
+    if (result.candidates && values["fail-on-flaky"]) process.exitCode = 1;
+  }
+} catch (e) {
+  console.error((e as Error).message);
+  process.exitCode = 2;
+}

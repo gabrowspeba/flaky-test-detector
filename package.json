@@ -1,0 +1,32 @@
+{
+  "name": "flaky-test-detector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "flaky-test-detector": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "demo": "node dist/cli.js examples/runs.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "saxes": "^6.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}
