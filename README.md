@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/gabrowspeba/flaky-test-detector/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrowspeba/flaky-test-detector/actions/workflows/ci.yml)
 
-Compare JUnit XML reports from repeated Playwright runs. Find tests that pass and fail on the same commit in the same environment, then trace each observation back to its report.
+Capture retries directly with the [native Playwright reporter](docs/playwright.md) or compare JUnit XML reports from repeated Playwright runs. Find tests that pass and fail on the same commit in the same environment, then trace each observation back to its report.
 
-## Try it locally
+## Try the JUnit CLI locally
 
 Use Node.js 22 or 24. The demo and integration test run without a browser.
 
@@ -34,7 +34,7 @@ shop > checkout.spec.ts > checkout [b2 / windows]
 
 Try replacing the failure in run-6.xml with `<skipped/>`. The candidate disappears.
 
-## Use your own reports
+## Use your own JUnit reports
 
 Run the same Playwright project twice with retries disabled. Save both reports even if a test fails. Example for PowerShell in your Playwright project:
 

@@ -1,6 +1,6 @@
 {
   "name": "flaky-test-detector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -28,5 +28,8 @@
     "@types/node": "^22.20.8",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3"
+  },
+  "exports": {
+    "./reporter": "./dist/reporter.js"
   }
 }
