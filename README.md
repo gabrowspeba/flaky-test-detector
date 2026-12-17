@@ -1,29 +1,74 @@
-﻿# Flaky Test Detector
+# Flaky Test Detector
 
-A planned Python CLI for finding tests that pass and fail on the same revision under comparable conditions.
+[![CI](https://github.com/gabrowspeba/flaky-test-detector/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrowspeba/flaky-test-detector/actions/workflows/ci.yml)
 
-**Status** · Design stage. This repository outlines the first release.
+Compare JUnit XML reports from repeated Playwright runs. Find tests that pass and fail on the same commit in the same environment, then trace each observation back to its report.
 
-## What should trigger an investigation?
+## Try it locally
 
-A high failure rate alone tells us little about flakiness. Consider these example JUnit results for a single test, grouped by commit and environment.
+Use Node.js 22 or 24. The demo and integration test run without a browser.
 
-| Commit | Environment | Outcomes | Interpretation |
+```sh
+git clone https://github.com/gabrowspeba/flaky-test-detector.git
+cd flaky-test-detector
+npm ci
+npm test
+npm run demo
+```
+
+The [sample manifest](examples/runs.json) includes six synthetic reports.
+
+```text
+6 reports | 3 groups | 1 flaky candidate
+shop > checkout.spec.ts > checkout [b2 / windows]
+  1 pass, 1 fail, 0 skipped
+  5 #1 pass run-5.xml
+  6 #1 fail run-6.xml
+```
+
+| Commit | Environment | Checkout outcomes | Interpretation |
 | --- | --- | --- | --- |
-| a1 | Linux, Python 3.12 | pass, pass | Consistent passes |
-| b2 | Linux, Python 3.12 | fail, fail | Consistent failures, investigate a possible regression |
-| b2 | Windows, Python 3.12 | pass, fail | Flaky candidate, inspect the two runs |
+| a1 | linux | pass, pass | Consistent passes |
+| b2 | linux | fail, fail | Investigate a possible regression |
+| b2 | windows | pass, fail | Flaky candidate |
 
-The report should link each candidate to its source runs. Mixed outcomes can also reflect an unstable dependency or a change in test data. A flag is a starting point for investigation.
+Try replacing the failure in run-6.xml with `<skipped/>`. The candidate disappears.
 
-## First release
+## Use your own reports
 
-- [ ] Parse JUnit XML from pytest and preserve test identifiers and outcomes.
-- [ ] Group observations by test, commit and environment, tracking retries separately.
-- [ ] Flag groups with both passes and failures. Exclude skipped tests from the calculation.
-- [ ] Print a ranked summary and export JSON for CI.
-- [ ] Validate the detector against reproducible fixtures in GitHub Actions.
+Run the same Playwright project twice with retries disabled. Save both reports even if a test fails. Example for PowerShell in your Playwright project:
 
-## First acceptance test
+```powershell
+$env:PLAYWRIGHT_JUNIT_OUTPUT_FILE = 'first.xml'
+npx playwright test --reporter=junit --retries=0
+$env:PLAYWRIGHT_JUNIT_OUTPUT_FILE = 'second.xml'
+npx playwright test --reporter=junit --retries=0
+Remove-Item Env:PLAYWRIGHT_JUNIT_OUTPUT_FILE
+```
 
-Given the example above, the detector should flag only the Windows group at commit b2, with one pass and one failure. Changing the failed outcome to skipped should remove the flag.
+Create runs.json beside the reports. Replace the sample commit and environment with the actual SHA and a label covering OS, browser, runtime and configuration. Separate projects into different reports.
+
+```json
+[
+  {"run":"101","commit":"abc123","environment":"linux-chromium","report":"first.xml"},
+  {"run":"102","commit":"abc123","environment":"linux-chromium","report":"second.xml"}
+]
+```
+
+From the built detector checkout:
+
+```sh
+node dist/cli.js path/to/runs.json
+node dist/cli.js path/to/runs.json --json
+node dist/cli.js path/to/runs.json --fail-on-flaky
+```
+
+Exit codes: **0** successful analysis, **1** candidates detected with the optional gate, **2** input or usage error. JSON includes every group and its evidence. Only process trusted local manifests.
+
+## Design and limits
+
+- [Architecture and detection rules](docs/architecture.md)
+- [End-to-end test with actual Playwright reports](tests/detector.test.mjs)
+- [CI on Node 22 and 24](.github/workflows/ci.yml)
+
+A mixed outcome is a lead for investigation. Changes in test data or external services can produce the same pattern. This CLI cannot recover retries hidden by a reporter or prove a root cause.

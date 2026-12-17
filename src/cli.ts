@@ -26,7 +26,8 @@ try {
           result.groups.length +
           " groups | " +
           result.candidates +
-          " flaky candidates",
+          " flaky candidate" +
+          (result.candidates === 1 ? "" : "s"),
       );
       for (const g of result.groups.filter((g) => g.candidate)) {
         console.log(
