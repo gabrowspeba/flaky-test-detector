@@ -1,3 +1,4 @@
+import { statistics, keyFor } from "./stats.js";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import type { Observation } from "./dashboard.js";
@@ -10,6 +11,7 @@ const css = `
 const rate = (f: number, n: number) =>
   n ? ((100 * f) / n).toFixed(1) + "%" : "—";
 const seconds = (ms: number) => (ms / 1000).toFixed(2) + "s";
+const stats = new Map(statistics(data).map((r) => [r.key, r]));
 function Panel() {
   const [q, search] = useState(""),
     [project, filter] = useState(""),
@@ -23,26 +25,34 @@ function Panel() {
       !o.name.toLowerCase().includes(q.toLowerCase())
     )
       continue;
-    const key = JSON.stringify([o.id, o.project, o.browser, o.name]);
+    const key = keyFor(o);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(o);
   }
   const rows = Array.from(groups, ([key, list]) => {
-    const runs = list.filter((o) => o.outcome !== "skipped").length,
-      flaky = list.filter((o) => o.outcome === "flaky").length,
-      ms = list.reduce((s, o) => s + o.retryMs, 0);
+    const stat = stats.get(key)!;
+    const { runs, flaky } = stat;
+    const ms = list.reduce((s, o) => s + o.retryMs, 0);
     return {
       key,
       list,
       runs,
       flaky,
       ms,
+      stat,
       score:
-        sort === "Retry time"
-          ? ms
-          : sort === "Executions"
-            ? runs
-            : flaky / (runs || 1),
+        sort === "Risk"
+          ? runs < 10
+            ? -1
+            : stat.ci95!.low
+          : sort === "Regression"
+            ? (stat.trend === "Regression" ? 1000 : 0) +
+              (stat.comparison?.deltaPoints ?? -101)
+            : sort === "Retry time"
+              ? ms
+              : sort === "Executions"
+                ? runs
+                : flaky / (runs || 1),
     };
   })
     .filter((r) => !only || r.flaky)
@@ -82,9 +92,11 @@ function Panel() {
           ))}
         </select>
         <select aria-label="Sort by" onChange={(e) => order(e.target.value)}>
-          {["Flaky rate", "Retry time", "Executions"].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
+          {["Flaky rate", "Retry time", "Executions", "Risk", "Regression"].map(
+            (v) => (
+              <option key={v}>{v}</option>
+            ),
+          )}
         </select>
         <label>
           <input
@@ -102,8 +114,9 @@ function Panel() {
               {[
                 "Test / Project",
                 "Recent runs →",
+                "Risk / Trend",
                 "Flaky / Runs",
-                "Flaky rate",
+                "Rate / 95% CI",
                 "Retry time",
               ].map((h) => (
                 <th key={h}>{h}</th>
@@ -111,7 +124,7 @@ function Panel() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ key, list, runs, flaky, ms }) => {
+            {rows.map(({ key, list, runs, flaky, ms, stat }) => {
               const o = list[0]!;
               return (
                 <tr key={key}>
@@ -127,6 +140,14 @@ function Panel() {
                     </small>
                     {key === active && (
                       <div>
+                        {stat.comparison && (
+                          <small>
+                            Previous {stat.comparison.previous}/10 → latest{" "}
+                            {stat.comparison.recent}/10 ·{" "}
+                            {stat.comparison.deltaPoints} pp · adjusted p ={" "}
+                            {stat.comparison.adjustedP.toPrecision(3)}
+                          </small>
+                        )}
                         {list
                           .slice()
                           .reverse()
@@ -148,9 +169,47 @@ function Panel() {
                     ))}
                   </td>
                   <td>
+                    <b
+                      style={{
+                        color:
+                          stat.risk === "High"
+                            ? "#ad273e"
+                            : stat.risk === "Watch"
+                              ? "#945309"
+                              : "#425471",
+                      }}
+                    >
+                      {stat.risk}
+                    </b>
+                    <small
+                      style={{
+                        color:
+                          stat.trend === "Regression"
+                            ? "#ad273e"
+                            : stat.trend === "Improving"
+                              ? "#057663"
+                              : undefined,
+                      }}
+                    >
+                      {stat.trend === "Insufficient"
+                        ? "Need " + (20 - runs) + " more"
+                        : stat.trend}
+                    </small>
+                  </td>
+                  <td>
                     {flaky} / {runs}
                   </td>
-                  <td>{rate(flaky, runs)}</td>
+                  <td>
+                    {rate(flaky, runs)}
+                    <small>
+                      {stat.ci95
+                        ? (stat.ci95.low * 100).toFixed(1) +
+                          "–" +
+                          (stat.ci95.high * 100).toFixed(1) +
+                          "%"
+                        : "—"}
+                    </small>
+                  </td>
                   <td>{seconds(ms)}</td>
                 </tr>
               );
@@ -169,7 +228,8 @@ function Panel() {
       </div>
       <small>
         Select a test for full history. Skipped results are excluded from
-        execution counts.
+        execution counts. Risk uses the 95% Wilson interval. Trends compare the
+        last two sets of 10 eligible results.
       </small>
     </>
   );

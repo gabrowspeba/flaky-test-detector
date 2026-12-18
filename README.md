@@ -81,3 +81,7 @@ Exit codes: **0** successful analysis, **1** candidates detected with the option
 
 A mixed outcome is a lead for investigation. Changes in test data or external services can produce the same pattern. This CLI cannot recover retries hidden by a reporter or prove a root cause.
 See [SQLite history](docs/history.md) for multi-run analysis.
+
+## [Statistical analysis](docs/statistics.md)
+
+Inspect Wilson intervals, compare recent execution windows and prioritize regressions in the offline dashboard.

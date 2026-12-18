@@ -1,6 +1,6 @@
 import { record } from "../dist/history.js";
 import { dashboard } from "../dist/dashboard.js";
-const db = "flaky-results/sample.db";
+const db = "flaky-results/sample-v06.db";
 for (let n = 0; n < 20; n++) {
   record(db, {
     schemaVersion: 1,
@@ -13,7 +13,12 @@ for (let n = 0; n < 20; n++) {
       "Cart › Remove item",
       "Orders › Download invoice",
     ].map((name, i) => {
-      const flaky = (n + i) % [3, 5, 8, 12, 100, 100][i] === 0;
+      const flaky =
+        i === 0
+          ? n >= 12
+          : i === 1
+            ? n < 8
+            : (n + i) % [3, 5, 8, 12, 100, 100][i] === 0;
       return {
         id: String(i),
         titlePath: [name],
@@ -23,7 +28,7 @@ for (let n = 0; n < 20; n++) {
           ? "flaky"
           : n === 8
             ? "unexpected"
-            : n === 12
+            : i > 1 && n === 12
               ? "skipped"
               : "expected",
         attempts: flaky ? [{ retry: 1, durationMs: 1200 + i * 700 }] : [],

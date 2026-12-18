@@ -10,20 +10,23 @@ export type Observation = {
   outcome: string;
   retryMs: number;
 };
-export function dashboard(path: string, target: string) {
-  if (!/\.html?$/i.test(target) || resolve(path) === resolve(target))
-    throw Error("Choose a separate .html output file");
+export function observations(path: string) {
   const db = new DatabaseSync(path, { readOnly: true });
-  let data;
+
   try {
-    data = db
+    return db
       .prepare(
-        "SELECT id,time,name,project,browser,outcome,retryMs FROM observations ORDER BY time",
+        "SELECT id,time,name,project,browser,outcome,retryMs FROM observations ORDER BY julianday(time),time,run",
       )
-      .all();
+      .all() as Observation[];
   } finally {
     db.close();
   }
+}
+export function dashboard(path: string, target: string) {
+  if (!/\.html?$/i.test(target) || resolve(path) === resolve(target))
+    throw Error("Choose a separate .html output file");
+  const data = observations(path);
   const js = readFileSync(new URL("./panel.js", import.meta.url), "utf8");
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(

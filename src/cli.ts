@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { analyze } from "./analyze.js";
 const usage =
-  "Usage: flaky-test-detector <runs.json> [--json] [--fail-on-flaky]\n  dashboard [database] [output.html]\n  history [database]\n  import <database> <reports...>";
+  "Usage: flaky-test-detector <runs.json> [--json] [--fail-on-flaky]\n  dashboard [database] [output.html]\n  stats [database]\n  history [database]\n  import <database> <reports...>";
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -16,7 +16,20 @@ try {
     console.log(usage);
   } else {
     const [file] = positionals;
-    if (file === "dashboard") {
+    if (file === "stats") {
+      const { statistics } = await import("./stats.js");
+      const { observations } = await import("./dashboard.js");
+      const rows = statistics(
+        observations(positionals[1] ?? "flaky-results/history.db"),
+      );
+      console.log(
+        JSON.stringify(
+          rows.map(({ key, ...row }) => row),
+          null,
+          2,
+        ),
+      );
+    } else if (file === "dashboard") {
       const output = positionals[2] ?? "flaky-results/dashboard.html";
       (await import("./dashboard.js")).dashboard(
         positionals[1] ?? "flaky-results/history.db",
