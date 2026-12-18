@@ -9,6 +9,7 @@ import { dirname, relative, resolve } from "node:path";
 
 export interface ReporterOptions {
   outputFile?: string;
+  database?: string;
   failOnFlaky?: boolean;
   includeErrors?: boolean;
 }
@@ -76,6 +77,8 @@ export default class FlakyReporter implements Reporter {
       );
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, JSON.stringify(report, null, 2) + "\n", "utf8");
+      if (this.options.database)
+        (await import("./history.js")).record(this.options.database, report);
       console.log(
         "[flaky-test-detector] " +
           candidates +

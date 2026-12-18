@@ -72,3 +72,4 @@ Exit codes: **0** successful analysis, **1** candidates detected with the option
 - [CI on Node 22 and 24](.github/workflows/ci.yml)
 
 A mixed outcome is a lead for investigation. Changes in test data or external services can produce the same pattern. This CLI cannot recover retries hidden by a reporter or prove a root cause.
+See [SQLite history](docs/history.md) for multi-run analysis.
