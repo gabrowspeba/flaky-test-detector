@@ -1,0 +1,22 @@
+name: Flaky Test Detector
+description: Summarize Playwright retries or compare JUnit runs and optionally fail on flaky tests.
+branding:
+  icon: activity
+  color: purple
+inputs:
+  report:
+    description: Detector JSON or JUnit manifest relative to the workspace
+    default: flaky-results/report.json
+  fail-on-flaky:
+    description: Fail the step if any candidates are detected
+    default: 'false'
+outputs:
+  candidates:
+    description: Number of flaky tests or mixed JUnit groups
+  total:
+    description: Number of non-skipped tests or groups
+  flaky-rate:
+    description: Percentage of eligible tests or groups flagged, rounded to two decimals
+runs:
+  using: node24
+  main: action/index.cjs

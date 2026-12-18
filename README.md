@@ -4,6 +4,10 @@
 
 Capture retries directly with the [native Playwright reporter](docs/playwright.md) or compare JUnit XML reports from repeated Playwright runs. Find tests that pass and fail on the same commit in the same environment, then trace each observation back to its report.
 
+## [GitHub Action](docs/action.md)
+
+Add a job summary for Playwright or JUnit reports and optionally fail CI on flaky tests.
+
 ## [React dashboard](docs/dashboard.md)
 
 ![Offline dashboard with sample data](docs/dashboard.png)

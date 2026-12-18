@@ -17,7 +17,7 @@ type Group = {
   evidence: Evidence[];
 };
 
-export function analyze(manifest: string) {
+export function analyze(manifest: string, checkPath?: (path: string) => void) {
   const runs: unknown = JSON.parse(
     readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""),
   );
@@ -41,6 +41,7 @@ export function analyze(manifest: string) {
       throw Error("Invalid attempt");
     const id = JSON.stringify([run, commit, environment, attempt]);
     const path = realpathSync(resolve(dirname(manifest), report));
+    checkPath?.(path);
     if (attempts.has(id) || files.has(path))
       throw Error("Duplicate attempt or report: " + report);
     attempts.add(id);

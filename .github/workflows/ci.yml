@@ -15,5 +15,26 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - run: npm run bundle && git diff --exit-code -- action/index.cjs
       - run: npm test
       - run: npm run demo
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        id: junit
+        with:
+          report: examples/runs.json
+      - uses: ./
+        id: gated
+        continue-on-error: true
+        with:
+          report: examples/playwright.json
+          fail-on-flaky: 'true'
+      - name: Verify the summary metrics and opt-in gate
+        run: |
+          test "${{ steps.junit.outputs.flaky-rate }}" = '33.33'
+          test "${{ steps.gated.outcome }}" = 'failure'
+          test "${{ steps.gated.outputs.candidates }}" = '1'
+          test "${{ steps.gated.outputs.total }}" = '2'

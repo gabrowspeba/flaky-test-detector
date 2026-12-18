@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "total": 3,
+  "candidates": 1,
+  "tests": [
+    {
+      "titlePath": [
+        "desktop",
+        "checkout"
+      ],
+      "outcome": "flaky"
+    },
+    {
+      "titlePath": [
+        "desktop",
+        "login"
+      ],
+      "outcome": "expected"
+    },
+    {
+      "titlePath": [
+        "desktop",
+        "profile"
+      ],
+      "outcome": "skipped"
+    }
+  ]
+}

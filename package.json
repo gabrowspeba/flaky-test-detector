@@ -1,6 +1,6 @@
 {
   "name": "flaky-test-detector",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -19,7 +19,8 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "demo": "node dist/cli.js examples/runs.json",
     "prepack": "npm run build",
-    "demo:dashboard": "npm run build && node examples/dashboard.mjs"
+    "demo:dashboard": "npm run build && node examples/dashboard.mjs",
+    "bundle": "esbuild src/action.ts --bundle --platform=node --format=cjs --target=node24 --outfile=action/index.cjs"
   },
   "dependencies": {
     "saxes": "^6.0.0"
