@@ -4,9 +4,13 @@
 
 Capture retries directly with the [native Playwright reporter](docs/playwright.md) or compare JUnit XML reports from repeated Playwright runs. Find tests that pass and fail on the same commit in the same environment, then trace each observation back to its report.
 
+## [React dashboard](docs/dashboard.md)
+
+![Offline dashboard with sample data](docs/dashboard.png)
+
 ## Try the JUnit CLI locally
 
-Use Node.js 22 or 24. The demo and integration test run without a browser.
+Use Node.js 22.13+ or 24. The dashboard integration test uses installed Google Chrome in headless mode.
 
 ```sh
 git clone https://github.com/gabrowspeba/flaky-test-detector.git
